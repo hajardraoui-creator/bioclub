@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>BIOCLUB • Moroccan Biologists Club</title>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <style>
+    :root { --bg:#F4F7FA; --card:#FFFFFF; --pill:#EBF2F7; --text:#1E293B; --muted:#64748B; --line:#DCE5EE; --accent:#2563EB; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif; background:var(--bg); color:var(--text); }
+    .app { display:flex; min-height:100vh; }
+    aside { width:255px; background:#fff; border-right:1px solid var(--line); padding:18px; display:flex; flex-direction:column; gap:6px; flex-shrink:0; }
+    .brand { font-weight:800; font-size:18px; margin-bottom:10px; }
+    .nav-btn { text-align:left; border:0; background:transparent; padding:10px 12px; border-radius:10px; cursor:pointer; font-size:14px; color:var(--text); width:100%; }
+    .nav-btn.active { background:var(--pill); font-weight:700; color:var(--accent); }
+    main { flex:1; padding:24px; max-width:1180px; display:flex; flex-direction:column; min-width:0; }
+    header { display:flex; flex-wrap:wrap; gap:12px; justify-content:space-between; align-items:center; margin-bottom:20px; }
+    .grid2 { display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:14px; margin-bottom:16px; }
+    .grid3 { display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:14px; margin-bottom:16px; }
+    .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:16px; margin-bottom:14px; }
+    .kpi { font-size:28px; font-weight:800; margin-top:6px; }
+    .row { display:flex; flex-wrap:wrap; gap:10px; align-items:center; }
+    input, select, textarea { padding:9px 11px; border:1px solid var(--line); border-radius:9px; font-size:14px; width:100%; background:#fff; color:var(--text); }
+    .w-auto { width:auto; }
+    button.primary { background:var(--accent); color:#fff; border:0; padding:9px 14px; border-radius:9px; cursor:pointer; font-weight:600; font-size:14px; }
+    button.ghost, a.ghost, label.ghost { background:var(--pill); color:var(--text); border:0; padding:8px 12px; border-radius:9px; cursor:pointer; font-size:13px; text-decoration:none; display:inline-flex; align-items:center; gap:6px; }
+    .sub-btn.active { background:var(--accent); color:#fff; font-weight:600; }
+    .badge { display:inline-block; background:var(--pill); padding:3px 9px; border-radius:999px; font-size:12px; color:var(--text); }
+    .mini-card { background:#fff; border:1px solid var(--line); border-radius:10px; padding:12px; margin-bottom:10px; font-size:13px; }
+    .hidden { display:none !important; }
+    .game-frame { width:100%; height:460px; border:1px solid var(--line); border-radius:12px; background:#0f172a; }
+    footer { margin-top:auto; padding-top:16px; border-top:1px solid var(--line); color:var(--muted); font-size:13px; display:flex; flex-wrap:wrap; justify-content:space-between; gap:10px; }
+
+    @media (max-width:860px) {
+      .app { flex-direction:column; }
+      aside { width:100%; border-right:0; border-bottom:1px solid var(--line); flex-direction:row; flex-wrap:wrap; }
+      .brand { width:100%; margin-bottom:4px; }
+      .nav-btn { width:auto; }
+    }
+
+    @media print {
+      aside, header, footer, .no-print { display:none !important; }
+      main { padding:0; max-width:100%; }
+      body.print-articles > .app > main > :not(#tab-research),
+      body.print-fiches > .app > main > :not(#tab-research),
+      body.print-thesis > .app > main > :not(#tab-research),
+      body.print-lab > .app > main > :not(#tab-labs),
+      body.print-courses > .app > main > :not(#tab-courses),
+      body.print-games > .app > main > :not(#tab-games) { display:none !important; }
+      body.print-articles #research-fiches,
+      body.print-articles #research-thesis,
+      body.print-fiches #research-articles,
+      body.print-fiches #research-thesis,
+      body.print-thesis #research-articles,
+      body.print-thesis #research-fiches { display:none !important; }
+      body.print-lab #tab-labs > :not(#print-lab) { display:none !important; }
+      body.print-courses #tab-courses > :not(#print-courses) { display:none !important; }
+      body.print-games #tab-games > :not(#print-games) { display:none !important; }
+    }
+  </style>
+</head>
+<body>
+<div class="app">
+  <aside>
+    <div class="brand">🔬 BIOCLUB</div>
+    <button type="button" class="nav-btn active" data-tab="dash" data-fr="Accueil" data-en="Dashboard">Accueil</button>
+    <button type="button" class="nav-btn" data-tab="courses" data-fr="Espace Licence" data-en="Bachelor Space">Espace Licence</button>
+    <button type="button" class="nav-btn" data-tab="labs" data-fr="Laboratoire BA / BV" data-en="Virtual Lab BA / BV">Laboratoire BA / BV</button>
+    <button type="button" class="nav-btn" data-tab="games" data-fr="Ludopédagogie & Games" data-en="Gamification & Games">Ludopédagogie & Games</button>
+    <button type="button" class="nav-btn" data-tab="research" data-fr="Espace Chercheur" data-en="Researcher Space">Espace Chercheur</button>
+    <button type="button" class="nav-btn" data-tab="tools" data-fr="Outils & Communauté" data-en="Tools & Community">Outils & Communauté</button>
+  </aside>
+
+  <main>
+    <header>
+      <div>
+        <h1 id="pageTitle" style="margin:0;font-size:22px;">Accueil</h1>
+        <small style="color:var(--muted)">BIOCLUB • Moroccan Biologists Club</small>
+      </div>
+      <div class="row no-print">
+        <button type="button" class="ghost" id="langBtn">EN</button>
+        <button type="button" class="ghost" onclick="exportBackupJson()">Sauvegarde JSON</button>
+        <label class="ghost">
+          Importer JSON <input type="file" accept=".json" style="display:none;" onchange="importBackupJson(event)" />
+        </label>
+      </div>
+    </header>
+
+    <!-- ACCUEIL -->
+    <section id="tab-dash">
+      <div class="grid3">
+        <div class="card"><div class="badge">Articles trouvés</div><div class="kpi" id="kpiArticles">0</div></div>
+        <div class="card"><div class="badge">Fiches de lecture</div><div class="kpi" id="kpiFiches">0</div></div>
+        <div class="card"><div class="badge">Games enregistrés</div><div class="kpi" id="kpiGames">0</div></div>
+      </div>
+      <div class="card">
+        <h3 style="margin-top:0;">Plateforme BIOCLUB complète</h3>
+        <p style="color:var(--muted);margin:0 0 12px;">
+          Accès direct aux cours & PDFs, laboratoires virtuels BA/BV, page dédiée <strong>Ludopédagogie & Games</strong> avec intégration de liens (Genially, Kahoot, Wordwall, Quizizz...), et Espace Chercheur (OpenAlex, Fiches, Ma Thèse).
+        </p>
+        <div class="row no-print">
+          <button type="button" class="primary" onclick="openTab('games')">Ouvrir Ludopédagogie & Games</button>
+          <button type="button" class="ghost" onclick="openTab('courses')">Voir Cours & PDFs</button>
+          <button type="button" class="ghost" onclick="openTab('research')">Espace Chercheur</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ESPACE LICENCE (COURS & PDFs) -->
+    <section id="tab-courses" class="hidden">
+      <div class="card" id="print-courses">
+        <div class="row" style="justify-content:space-between;margin-bottom:10px;">
+          <h3 style="margin:0;">Cours, TD, TP & PDFs (Licence S1–S6)</h3>
+          <button type="button" class="ghost no-print" onclick="printSection('courses')">Imprimer / PDF</button>
+        </div>
+
+        <div class="row no-print" style="margin-bottom:12px;">
+          <select id="courseSem" class="w-auto">
+            <option value="S1–S2">S1–S2</option>
+            <option value="S3–S4">S3–S4</option>
+            <option value="S5–S6">S5–S6</option>
+            <option value="Master / Doctorat">Master / Doctorat</option>
+          </select>
+          <input id="courseTitle" class="w-auto" style="flex:1;min-width:200px;" placeholder="Titre du cours ou PDF (ex. Entomologie S5)" />
+          <input id="courseUrl" class="w-auto" style="flex:1;min-width:220px;" placeholder="Lien Google Drive / PDF / URL (https://...)" />
+          <button type="button" class="primary" onclick="addCourseItem()">Ajouter</button>
+        </div>
+
+        <div id="courseList"></div>
+      </div>
+
+      <div class="card">
+        <h3 style="margin-top:0;">Glossaire FR / EN / AR</h3>
+        <input id="glossarySearch" placeholder="Rechercher un terme (ex: pollinisation, morphométrie)..." oninput="renderGlossary()" style="margin-bottom:10px;" />
+        <div id="glossaryList"></div>
+      </div>
+    </section>
+
+    <!-- LABORATOIRE BA / BV -->
+    <section id="tab-labs" class="hidden">
+      <div class="grid2">
+        <div class="card">
+          <span class="badge">Laboratoire BA</span>
+          <h4>Biologie Animale</h4>
+          <p><a target="_blank" rel="noopener" href="https://histologyguide.com/">Histology Guide</a></p>
+          <p><a target="_blank" rel="noopener" href="https://www.pathologyoutlines.com/">PathologyOutlines</a></p>
+          <p><a target="_blank" rel="noopener" href="https://www.visiblebody.com/">Visible Body</a></p>
+        </div>
+        <div class="card">
+          <span class="badge">Laboratoire BV</span>
+          <h4>Biologie Végétale</h4>
+          <p><a target="_blank" rel="noopener" href="https://www.labxchange.org/">LabXchange</a></p>
+          <p><a target="_blank" rel="noopener" href="https://www.biointeractive.org/">HHMI BioInteractive</a></p>
+          <p><a target="_blank" rel="noopener" href="https://phet.colorado.edu/">PhET Simulations</a></p>
+        </div>
+      </div>
+
+      <div class="grid2">
+        <div class="card">
+          <h3>Dilution (C1 × V1 = C2 × V2)</h3>
+          <div class="row" style="margin-bottom:8px;">
+            <input id="c1" class="w-auto" style="width:100px;" placeholder="C1" type="number" step="any" />
+            <input id="v1" class="w-auto" style="width:100px;" placeholder="V1" type="number" step="any" />
+            <input id="c2" class="w-auto" style="width:100px;" placeholder="C2" type="number" step="any" />
+            <button type="button" class="ghost" onclick="calcDilution()">Calculer V2</button>
+          </div>
+          <div id="dilutionOut" class="badge">V2 = —</div>
+        </div>
+        <div class="card">
+          <h3>Taille réelle au microscope</h3>
+          <div class="row" style="margin-bottom:8px;">
+            <input id="obsPx" class="w-auto" style="width:130px;" placeholder="Mesure (µm)" type="number" step="any" />
+            <input id="magX" class="w-auto" style="width:120px;" placeholder="Grossissement" type="number" step="any" />
+            <button type="button" class="ghost" onclick="calcMicro()">Calculer</button>
+          </div>
+          <div id="microOut" class="badge">Taille réelle = —</div>
+        </div>
+      </div>
+
+      <div class="card" id="print-lab">
+        <h3>Journal d'observation microscopique</h3>
+        <div class="grid2">
+          <div>
+            <label style="font-size:12px;color:var(--muted);">Espèce / Échantillon</label>
+            <input id="obsSpecies" placeholder="Ex. Apis mellifera — aile antérieure" oninput="saveLabJournal()" />
+          </div>
+          <div>
+            <label style="font-size:12px;color:var(--muted);">Grossissement / Colorant</label>
+            <input id="obsMag" placeholder="Ex. x40, montage à sec" oninput="saveLabJournal()" />
+          </div>
+        </div>
+        <div style="margin-top:8px;">
+          <label style="font-size:12px;color:var(--muted);">Observations, mesures & légendes</label>
+          <textarea id="obsNotes" rows="3" placeholder="Notez vos observations, nervation, repères..." oninput="saveLabJournal()"></textarea>
+        </div>
+        <div class="row no-print" style="margin-top:10px;">
+          <button type="button" class="ghost" onclick="printSection('lab')">Imprimer / Exporter en PDF</button>
+          <button type="button" class="ghost" onclick="clearLabJournal()">Effacer le journal</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- LUDOPÉDAGOGIE & GAMES -->
+    <section id="tab-games" class="hidden">
+      <div class="card no-print">
+        <div class="row" style="justify-content:space-between;margin-bottom:10px;">
+          <div>
+            <h3 style="margin:0;">Intégrer un jeu ludopédagogique</h3>
+            <small style="color:var(--muted)">Ajoutez vos liens Genially, Kahoot, Wordwall, Quizizz, LearningApps ou Escape Games.</small>
+          </div>
+          <button type="button" class="ghost" onclick="printSection('games')">Imprimer / PDF</button>
+        </div>
+
+        <div class="grid2">
+          <input id="gameTitle" placeholder="Titre du jeu (ex. Escape Game Méthodologie)" />
+          <select id="gamePlatform">
+            <option value="Genially
